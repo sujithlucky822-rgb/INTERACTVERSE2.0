@@ -1,0 +1,138 @@
+/* ==========================================================================
+   INTERACTVERSE — Responsive Breakpoints & Reduced Motion
+   Desktop, Laptop, Tablet, Android & iPhone friendly.
+   ========================================================================== */
+
+@media (max-width: 1120px) {
+  .primary-nav {
+    display: none;
+  }
+
+  .side-right {
+    width: min(330px, 88vw);
+  }
+}
+
+@media (max-width: 820px) {
+  :root {
+    --top-h: 48px;
+    --dock-h: 104px;
+  }
+
+  .breadcrumbs {
+    display: none;
+  }
+
+  .side-left {
+    width: min(280px, 86vw);
+  }
+
+  .side-right {
+    top: auto;
+    left: 8px;
+    right: 8px;
+    bottom: calc(var(--dock-h) + 12px);
+    width: auto;
+    max-height: 54vh;
+    transform: translateY(calc(100% + 24px));
+  }
+
+  .side-right.is-open {
+    transform: translateY(0);
+  }
+
+  .bottom-dock {
+    left: 6px;
+    right: 6px;
+    bottom: 6px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding: 7px 10px;
+  }
+
+  .telemetry-strip {
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .scale-mode-pill {
+    display: none;
+  }
+
+  .dock-controls {
+    justify-content: flex-start;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding-bottom: 2px;
+  }
+
+  .btn,
+  .dock-select {
+    min-height: 34px;
+  }
+
+  #entry-overlay {
+    left: 12px;
+    right: 12px;
+    bottom: calc(var(--dock-h) + 16px);
+    max-width: none;
+    padding: 16px;
+  }
+
+  #overview-toolbar {
+    top: calc(var(--top-h) + 6px);
+    padding: 5px 8px;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+  }
+
+  #privacy-banner {
+    left: 8px;
+    right: 8px;
+    max-width: none;
+    bottom: calc(var(--dock-h) + 12px);
+  }
+
+  .quality-selector {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .brand-text {
+    display: none;
+  }
+
+  .top-right .btn {
+    padding: 5px 8px;
+    font-size: 11px;
+  }
+
+  .tele-value {
+    font-size: 11.5px;
+  }
+
+  .catalog-table {
+    display: block;
+    overflow-x: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+
+  #warp-overlay {
+    display: none;
+  }
+}
+
+body.is-reduced-motion #warp-overlay {
+  display: none;
+}

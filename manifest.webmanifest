@@ -1,0 +1,16 @@
+{
+  "name": "INTERACTVERSE",
+  "short_name": "INTERACTVERSE",
+  "description": "Immersive 3D galaxy, solar system, and planetary overview exploration platform.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#03060c",
+  "theme_color": "#03060c",
+  "icons": [
+    {
+      "src": "./assets/icons/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

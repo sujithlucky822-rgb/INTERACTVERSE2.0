@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="theme-color" content="#03060c">
+
+  <title>INTERACTVERSE — Interactive 3D Galaxy, Solar System &amp; Planetary Explorer</title>
+  <meta name="description" content="Explore a continuous 3D universe from the Milky Way galaxy through the Solar System, Alpha Centauri, TRAPPIST-1, and Kepler-186 to high-detail planetary overview globes backed by NASA/JPL reference data.">
+  <link rel="canonical" href="https://example.com/">
+
+  <!-- Open Graph (replace example.com with your production domain before launch) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="INTERACTVERSE">
+  <meta property="og:title" content="INTERACTVERSE — Immersive 3D Universe Exploration">
+  <meta property="og:description" content="Continuous 3D exploration across Galaxy, Solar System, Planet, and Planetary Overview scales using Three.js and verified astronomical data.">
+  <meta property="og:url" content="https://example.com/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="INTERACTVERSE — 3D Space Exploration Platform">
+  <meta name="twitter:description" content="Navigate seamlessly from Milky Way spiral arms to planetary globes with real-time distance telemetry.">
+
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/favicon.svg">
+  <link rel="manifest" href="./manifest.webmanifest">
+
+  <link rel="stylesheet" href="./css/main.css">
+  <link rel="stylesheet" href="./css/galaxy.css">
+  <link rel="stylesheet" href="./css/interface.css">
+  <link rel="stylesheet" href="./css/responsive.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "INTERACTVERSE",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "Any (WebGL-capable browser)",
+    "description": "Interactive 3D galaxy, solar system, and planetary overview exploration platform built with Three.js and WebGL.",
+    "isAccessibleForFree": true
+  }
+  </script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main interface</a>
+  <div id="sr-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Live 3D Viewport -->
+  <div id="canvas-host" aria-label="3D Universe Viewport"></div>
+  <div class="viewport-vignette" aria-hidden="true"></div>
+  <div id="warp-overlay" aria-hidden="true"></div>
+  <div id="labels-layer" aria-label="Interactive 3D object labels"></div>
+
+  <!-- Restore button shown only in Immersive Mode -->
+  <button id="immersive-restore-btn" type="button" class="btn btn-primary btn-sm immersive-restore" aria-label="Restore interface">Show UI (H)</button>
+
+  <!-- Top Navigation Bar -->
+  <header class="top-bar" role="banner">
+    <div class="top-left">
+      <button id="sidebar-toggle-btn" type="button" class="btn btn-ghost btn-sm" aria-label="Toggle explorer sidebar" aria-controls="explorer-sidebar">Explorer</button>
+      <button id="nav-home-btn" type="button" class="brand-mark" aria-label="INTERACTVERSE Home">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-text">INTERACTVERSE</span>
+      </button>
+      <nav id="breadcrumbs" class="breadcrumbs" aria-label="Exploration path"></nav>
+    </div>
+
+    <nav class="primary-nav" aria-label="Primary navigation">
+      <button id="nav-explore-btn" type="button" class="nav-link">Galaxy</button>
+      <button id="nav-systems-btn" type="button" class="nav-link">Solar System</button>
+      <button id="nav-planets-btn" type="button" class="nav-link">Planets</button>
+      <button id="nav-catalog-btn" type="button" class="nav-link">Catalog</button>
+      <button id="nav-about-btn" type="button" class="nav-link">About</button>
+      <button id="nav-contact-btn" type="button" class="nav-link">Contact</button>
+    </nav>
+
+    <div class="top-right">
+      <button id="audio-toggle-btn" type="button" class="btn btn-ghost btn-sm" aria-pressed="false" aria-label="Enable cosmic audio">Audio Off</button>
+      <button id="immersive-toggle-btn" type="button" class="btn btn-ghost btn-sm" aria-pressed="false" aria-label="Hide interface for immersive view">Immersive</button>
+      <button id="info-toggle-btn" type="button" class="btn btn-ghost btn-sm" aria-controls="info-panel" aria-label="Toggle information panel">Data</button>
+      <button id="settings-open-btn" type="button" class="btn btn-ghost btn-sm" aria-label="Open settings">Settings</button>
+    </div>
+  </header>
+
+  <!-- Optional real FPS/memory overlay -->
+  <div id="perf-monitor" hidden aria-live="off">
+    <span id="hud-fps">60 FPS</span>
+  </div>
+
+  <!-- Left Collapsible Explorer Sidebar -->
+  <aside id="explorer-sidebar" class="side-panel side-left" aria-label="Universe navigation sidebar">
+    <div class="panel-head">
+      <div>
+        <h2 class="panel-title">Universe Index</h2>
+        <p class="panel-subtitle">Galaxy → Systems → Worlds</p>
+      </div>
+      <button id="sidebar-close-btn" type="button" class="icon-btn" aria-label="Close explorer sidebar">×</button>
+    </div>
+
+    <div class="search-wrap">
+      <label for="explorer-search" class="sr-only">Search galaxies, star systems, planets, moons, or regions</label>
+      <input id="explorer-search" type="search" placeholder="Search objects… (/)" autocomplete="off" spellcheck="false">
+      <div id="explorer-search-results" class="search-results" hidden role="listbox" aria-label="Search results"></div>
+    </div>
+
+    <div class="panel-scroll">
+      <div id="explorer-tree" aria-label="Cosmic hierarchy"></div>
+      <div class="tree-section-label">Recent History</div>
+      <div id="explorer-history" class="history-list"></div>
+    </div>
+  </aside>
+
+  <!-- Right Collapsible Scientific Information Panel -->
+  <aside id="info-panel" class="side-panel side-right" aria-label="Scientific object details">
+    <div class="panel-head">
+      <div>
+        <h2 id="info-panel-title" class="panel-title">Milky Way Galaxy</h2>
+        <p id="info-panel-subtitle" class="panel-subtitle">Barred Spiral Galaxy (SBbc)</p>
+        <span id="info-panel-badge" class="panel-badge">Simulated 3D Structure</span>
+      </div>
+      <button id="info-close-btn" type="button" class="icon-btn" aria-label="Close information panel">×</button>
+    </div>
+    <div id="info-panel-actions" class="dossier-actions"></div>
+    <div id="info-panel-tabs" class="dossier-tabs" role="tablist" aria-label="Information categories"></div>
+    <div id="info-panel-body" class="panel-scroll"></div>
+  </aside>
+
+  <!-- Level 4 Planetary Overview Floating Toolbar -->
+  <div id="overview-toolbar" hidden role="toolbar" aria-label="Planetary overview inspection controls">
+    <div class="ov-group" role="group" aria-label="Surface layer mode">
+      <button type="button" class="btn btn-xs is-active" data-ov-layer="true" aria-pressed="true">True Color</button>
+      <button type="button" class="btn btn-xs" data-ov-layer="elevation" aria-pressed="false" title="Procedural elevation relief">Relief</button>
+      <button type="button" class="btn btn-xs" data-ov-layer="thermal" aria-pressed="false" title="Procedural thermal bands">Thermal</button>
+    </div>
+    <div class="ov-group" role="group" aria-label="Globe overlays">
+      <button id="ov-graticule-btn" type="button" class="btn btn-xs is-active" aria-pressed="true">Grid</button>
+      <button id="ov-axis-btn" type="button" class="btn btn-xs is-active" aria-pressed="true">Axis</button>
+      <button id="ov-pins-btn" type="button" class="btn btn-xs is-active" aria-pressed="true">Pins</button>
+      <button id="ov-clouds-btn" type="button" class="btn btn-xs is-active" aria-pressed="true">Clouds</button>
+      <button id="ov-atmo-btn" type="button" class="btn btn-xs is-active" aria-pressed="true">Atmo</button>
+    </div>
+    <div class="ov-group">
+      <label class="ov-slider-label" for="ov-sun-slider">
+        <span>Sun</span>
+        <input id="ov-sun-slider" type="range" min="-180" max="180" value="32" aria-label="Sunlight terminator angle">
+      </label>
+    </div>
+    <div id="overview-cursor-coords" aria-live="off">Hover globe for lat/lon</div>
+  </div>
+
+  <!-- Surface feature details popover (Level 4) -->
+  <div id="feature-popover" hidden role="region" aria-label="Selected geographical region"></div>
+
+  <!-- Compact selection card (Levels 1 & 2 when right panel closed) -->
+  <div id="mini-select-card" hidden role="region" aria-label="Selected object quick actions"></div>
+
+  <!-- Progressive surface texture upgrade indicator -->
+  <div id="stream-pill" aria-live="polite">
+    <span id="stream-pill-text">Refining surface detail</span>
+    <div class="stream-track"><div id="stream-pill-fill"></div></div>
+  </div>
+
+  <!-- Home Entry Overlay over the living 3D galaxy -->
+  <main id="main-content">
+    <section id="entry-overlay" aria-label="Welcome to INTERACTVERSE">
+      <p class="entry-eyebrow">Continuous 3D Space Exploration</p>
+      <h1 class="entry-title">INTERACTVERSE</h1>
+      <p class="entry-copy">
+        Travel continuously from the barred spiral arms of the Milky Way through real star systems into high-detail planetary overview globes.
+      </p>
+      <div class="entry-actions">
+        <button id="entry-launch-btn" type="button" class="btn btn-primary">Explore Galaxy</button>
+        <button id="entry-solar-btn" type="button" class="btn btn-ghost">Solar System</button>
+        <button id="entry-earth-btn" type="button" class="btn btn-ghost">Earth Overview</button>
+      </div>
+      <p class="entry-hints">Drag to rotate 360° · Right-drag / two-finger pan · Scroll or pinch to cross scales · Double-click to focus</p>
+    </section>
+  </main>
+
+  <!-- Floating Bottom Telemetry & Control Dock -->
+  <footer class="bottom-dock" role="region" aria-label="Live distance telemetry and navigation controls">
+    <div class="telemetry-strip">
+      <div class="tele-cell">
+        <span class="tele-label">Target</span>
+        <span id="hud-target" class="tele-value">Milky Way Galaxy</span>
+      </div>
+      <div class="tele-cell">
+        <span class="tele-label">Distance</span>
+        <span class="tele-value tele-distance"><span id="hud-distance">130,000</span> <span id="hud-unit">ly</span></span>
+      </div>
+      <div id="hud-alt-wrap" class="tele-cell" hidden>
+        <span class="tele-label">Surface Alt.</span>
+        <span id="hud-alt" class="tele-value">—</span>
+      </div>
+      <div class="tele-cell">
+        <span class="tele-label">Level / Scale</span>
+        <span class="tele-value"><span id="hud-level">Galaxy View</span> · <span id="hud-scale">Galactic</span></span>
+      </div>
+      <span id="hud-scale-mode" class="scale-mode-pill is-simulated">Simulated Scale (1 u = 1,000 ly)</span>
+      <span class="sr-only">Camera mode: <span id="hud-cam-mode">ORBIT</span></span>
+    </div>
+
+    <div class="dock-controls">
+      <!-- Solar System Controls (Level 2) -->
+      <div id="system-controls" class="ctrl-cluster" hidden>
+        <button id="btn-play-pause" type="button" class="btn btn-xs" aria-pressed="true" aria-label="Pause or resume orbital animation">Pause</button>
+        <label for="sim-speed-select" class="sr-only">Simulation speed</label>
+        <select id="sim-speed-select" class="dock-select" aria-label="Orbital simulation speed">
+          <option value="0.2">0.2×</option>
+          <option value="0.5">0.5×</option>
+          <option value="1" selected>1×</option>
+          <option value="4">4×</option>
+          <option value="12">12×</option>
+          <option value="30">30×</option>
+        </select>
+        <label for="orbit-visibility-select" class="sr-only">Orbit visibility</label>
+        <select id="orbit-visibility-select" class="dock-select" aria-label="Orbit line visibility">
+          <option value="all" selected>Orbits: All</option>
+          <option value="selected">Orbits: Selected</option>
+          <option value="none">Orbits: Off</option>
+        </select>
+        <button id="btn-hz-toggle" type="button" class="btn btn-xs is-active" aria-pressed="true" title="Toggle habitable zone band">HZ</button>
+      </div>
+
+      <!-- Planet Controls (Level 3) -->
+      <div id="planet-controls" class="ctrl-cluster" hidden>
+        <button id="btn-planet-spin" type="button" class="btn btn-xs" aria-pressed="true">Spin On</button>
+        <button id="btn-enter-overview" type="button" class="btn btn-primary btn-xs">Planetary Overview</button>
+      </div>
+
+      <!-- Shared Navigation Controls -->
+      <div class="ctrl-cluster">
+        <button id="btn-step-back" type="button" class="btn btn-xs" disabled title="Return to previous scale (Esc)">Back</button>
+        <button id="btn-zoom-in" type="button" class="btn btn-xs" aria-label="Zoom in (+)">+</button>
+        <button id="btn-zoom-out" type="button" class="btn btn-xs" aria-label="Zoom out (-)">−</button>
+        <button id="btn-toggle-labels" type="button" class="btn btn-xs is-active" aria-pressed="true" title="Toggle 3D labels (L)">Labels</button>
+        <button id="btn-reset-view" type="button" class="btn btn-xs" title="Reset camera view (R)">Reset</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Minimal Privacy Notice (no third-party tracking; local preferences only) -->
+  <div id="privacy-banner" hidden role="region" aria-label="Local storage preference notice">
+    <span>INTERACTVERSE stores only local UI preferences (quality, audio). No tracking cookies or analytics. <a href="./privacy-policy.html">Privacy Policy</a></span>
+    <button id="privacy-accept-btn" type="button" class="btn btn-primary btn-xs">Got it</button>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h2 id="settings-title">Graphics, Audio &amp; Accessibility</h2>
+        <button id="settings-close-btn" type="button" class="icon-btn" aria-label="Close settings">×</button>
+      </div>
+      <div class="modal-body settings-grid">
+        <div>
+          <strong style="font-size: 13px;">Rendering Quality Preset</strong>
+          <small style="display:block;color:var(--text-muted);font-size:11.5px;">Auto-detected recommendation based on your device capabilities.</small>
+          <div id="quality-selector" class="quality-selector"></div>
+        </div>
+        <div class="setting-row">
+          <div>
+            <label for="set-bloom">Controlled Bloom Post-Processing</label>
+            <small>Adds soft glow to galactic cores and stellar coronas (disable for maximum FPS).</small>
+          </div>
+          <input id="set-bloom" type="checkbox">
+        </div>
+        <div class="setting-row">
+          <div>
+            <label for="set-reduced-motion">Reduced Motion Mode</label>
+            <small>Minimizes warp streaks and speeds up camera transitions.</small>
+          </div>
+          <input id="set-reduced-motion" type="checkbox">
+        </div>
+        <div class="setting-row">
+          <div>
+            <label for="set-perf">Performance Monitor (FPS / Draw Calls)</label>
+            <small>Displays live frame rate, frame time, draw calls, and active GPU textures.</small>
+          </div>
+          <input id="set-perf" type="checkbox">
+        </div>
+        <div class="setting-row">
+          <div>
+            <label for="set-audio-mute">Mute Space Audio</label>
+            <small>Muted by default to respect autoplay preferences.</small>
+          </div>
+          <input id="set-audio-mute" type="checkbox" checked>
+        </div>
+        <div class="setting-row">
+          <div>
+            <label for="set-audio-vol">Master Audio Volume</label>
+            <small>Controls subtle synthesized ambient drone and selection cues.</small>
+          </div>
+          <input id="set-audio-vol" type="range" min="0" max="100" value="35">
+        </div>
+        <div>
+          <strong style="font-size: 13px; display:block; margin-bottom:8px;">Keyboard Shortcuts</strong>
+          <div class="shortcut-grid">
+            <span><kbd>1</kbd> Galaxy View</span>
+            <span><kbd>2</kbd> Solar / Star System</span>
+            <span><kbd>3</kbd> Planet View</span>
+            <span><kbd>4</kbd> Planetary Overview</span>
+            <span><kbd>Esc</kbd> Step Back / Close</span>
+            <span><kbd>R</kbd> Reset Camera</span>
+            <span><kbd>Space</kbd> Pause / Spin</span>
+            <span><kbd>L</kbd> Toggle Labels</span>
+            <span><kbd>H</kbd> Immersive Mode</span>
+            <span><kbd>/</kbd> Search Catalog</span>
+            <span><kbd>+</kbd> / <kbd>-</kbd> Zoom</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Accessible Text-Based Catalog Modal -->
+  <div id="catalog-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="catalog-title">
+    <div class="modal-dialog modal-dialog-wide">
+      <div class="modal-head">
+        <h2 id="catalog-title">Accessible Astronomical Catalog</h2>
+        <button id="catalog-close-btn" type="button" class="icon-btn" aria-label="Close catalog">×</button>
+      </div>
+      <div id="catalog-content" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- About Modal -->
+  <div id="about-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="about-title">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h2 id="about-title">About INTERACTVERSE</h2>
+        <button id="about-close-btn" type="button" class="icon-btn" aria-label="Close about dialog">×</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin-top:0;color:var(--text-secondary);">
+          INTERACTVERSE is a standalone WebGL space exploration simulator designed around a single continuous four-level camera architecture:
+          <strong>Galaxy → Solar System → Planet → Planetary Overview</strong>.
+        </p>
+        <p style="color:var(--text-secondary);">
+          <strong style="color:var(--text-primary);">Current Scene Data:</strong>
+          <span id="about-catalog-counts">—</span>
+        </p>
+        <p style="color:var(--text-secondary);">
+          Physical metrics for our Solar System are sourced from the NASA NSSDCA Planetary Fact Sheet and NASA/JPL Solar System Dynamics (J2000 reference epoch). Confirmed exoplanet parameters reflect the NASA Exoplanet Archive. All 3D textures, nebulae, and exoplanet surfaces are synthesized procedurally inside the browser so the platform runs smoothly offline without third-party CDNs or trackers.
+        </p>
+        <p style="color:var(--text-muted);font-size:12px;">
+          INTERACTVERSE is an independent educational visualization and is not affiliated with or endorsed by NASA, ESA, JPL, or IAU.
+        </p>
+        <p style="font-size:12.5px;margin-top:18px;display:flex;flex-wrap:wrap;gap:14px;">
+          <a href="./privacy-policy.html">Privacy Policy</a>
+          <a href="./terms.html">Terms of Service</a>
+          <a href="./cookie-policy.html">Cookie Policy</a>
+          <a href="./refund-policy.html">Refund Policy</a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contact Modal -->
+  <div id="contact-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="contact-title">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h2 id="contact-title">Contact</h2>
+        <button id="contact-close-btn" type="button" class="icon-btn" aria-label="Close contact dialog">×</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin-top:0;color:var(--text-secondary);font-size:12.5px;">
+          This static build performs client-side validation only. Connect the form to a secure HTTPS endpoint before accepting live inquiries.
+        </p>
+        <form id="contact-form" class="contact-form" novalidate>
+          <label>Name <input name="name" type="text" required minlength="2" maxlength="100" autocomplete="name"></label>
+          <label>Email <input name="email" type="email" required maxlength="160" autocomplete="email"></label>
+          <label>Message <textarea name="message" rows="4" required minlength="10" maxlength="1500"></textarea></label>
+          <button type="submit" class="btn btn-primary">Validate Message</button>
+          <p id="contact-status" class="form-status" aria-live="polite"></p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Initial Loading Screen -->
+  <div id="loading-overlay" role="status" aria-live="polite">
+    <div class="loading-brand">INTERACTVERSE</div>
+    <div class="loading-bar"><div id="loading-bar-fill"></div></div>
+    <p id="loading-status">Initializing…</p>
+  </div>
+
+  <!-- Graceful WebGL Fallback -->
+  <div id="webgl-fallback" hidden role="alert">
+    <h1>WebGL Unavailable</h1>
+    <p style="max-width:480px;color:var(--text-secondary);">
+      Your browser or device does not currently expose WebGL hardware acceleration. You can still browse the complete astronomical catalog and scientific data in text format below.
+    </p>
+    <button id="fallback-catalog-btn" type="button" class="btn btn-primary">Open Text Catalog</button>
+  </div>
+
+  <!-- WebGL Context Lost Banner -->
+  <div id="context-lost-banner" hidden role="alert">
+    <h2>Graphics Context Interrupted</h2>
+    <p style="color:var(--text-secondary);">WebGL context was temporarily lost by the GPU driver. Waiting for automatic recovery…</p>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

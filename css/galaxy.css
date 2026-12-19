@@ -1,0 +1,210 @@
+/* ==========================================================================
+   INTERACTVERSE — 3D Viewport, Warp Transition, Loading & Entry Overlay
+   ========================================================================== */
+
+#canvas-host {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-canvas);
+  background: radial-gradient(circle at 50% 50%, #071022 0%, #03050a 70%, #010205 100%);
+  touch-action: none;
+}
+
+#canvas-host canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+}
+
+/* Subtle cinematic radial edge vignette */
+.viewport-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 58%, rgba(2, 4, 10, 0.56) 100%);
+}
+
+/* Inter-scale warp streak pulse */
+#warp-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-warp);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  background:
+    radial-gradient(circle at center, rgba(130, 218, 255, 0.28) 0%, transparent 45%),
+    repeating-conic-gradient(
+      from 0deg,
+      rgba(140, 210, 255, 0.14) 0deg 1.1deg,
+      transparent 1.1deg 9deg
+    );
+  mix-blend-mode: screen;
+}
+
+/* Initial loading overlay */
+#loading-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-loading);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: #03060c;
+  transition: opacity 0.55s ease;
+}
+
+#loading-overlay.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loading-brand {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  color: var(--text-primary);
+}
+
+.loading-bar {
+  width: min(300px, 78vw);
+  height: 2px;
+  background: rgba(124, 185, 255, 0.18);
+  overflow: hidden;
+  border-radius: 2px;
+}
+
+#loading-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--accent-blue), var(--accent-cyan));
+  transition: width 0.25s ease;
+}
+
+#loading-status {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  letter-spacing: 0.04em;
+}
+
+/* Progressive surface detail streaming pill */
+#stream-pill {
+  position: fixed;
+  right: 16px;
+  bottom: calc(var(--dock-h) + 18px);
+  z-index: var(--z-hud);
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 196px;
+  padding: 8px 12px;
+  background: var(--bg-glass-strong);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  backdrop-filter: blur(10px);
+}
+
+#stream-pill.is-visible {
+  display: flex;
+}
+
+#stream-pill-text {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent-cyan);
+}
+
+.stream-track {
+  height: 2px;
+  background: rgba(124, 185, 255, 0.2);
+}
+
+#stream-pill-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent-cyan);
+}
+
+/* Home entry hero overlay — floats cleanly over the LIVE 3D galaxy */
+#entry-overlay {
+  position: fixed;
+  left: clamp(20px, 6vw, 72px);
+  bottom: clamp(92px, 16vh, 160px);
+  z-index: var(--z-entry);
+  max-width: 460px;
+  padding: 20px 22px;
+  background: linear-gradient(135deg, rgba(6, 12, 24, 0.82), rgba(6, 12, 24, 0.42));
+  border: 1px solid rgba(124, 185, 255, 0.22);
+  border-radius: var(--radius-lg);
+  backdrop-filter: blur(10px);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+#entry-overlay.is-dismissed {
+  opacity: 0;
+  transform: translateY(14px);
+  pointer-events: none;
+}
+
+.entry-eyebrow {
+  margin: 0 0 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-cyan);
+}
+
+.entry-title {
+  margin: 0 0 10px;
+  font-size: clamp(26px, 3.6vw, 38px);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+}
+
+.entry-copy {
+  margin: 0 0 16px;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+}
+
+.entry-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.entry-hints {
+  margin: 12px 0 0;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+/* Fallback / Context Lost banners */
+#webgl-fallback,
+#context-lost-banner {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  background: var(--bg-void);
+  text-align: center;
+}
+
+#webgl-fallback[hidden],
+#context-lost-banner[hidden] {
+  display: none;
+}
